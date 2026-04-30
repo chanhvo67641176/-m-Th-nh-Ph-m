@@ -1,0 +1,62 @@
+name: Build Electron App
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Create package.json
+        run: |
+          echo '{
+            "name": "dem-giay",
+            "version": "1.0.0",
+            "main": "main.js",
+            "scripts": { "build": "electron-builder --win --x64" },
+            "build": {
+              "appId": "com.demgiay.app",
+              "productName": "Dem Thanh Pham",
+              "win": { "target": "nsis", "icon": "icon.ico" },
+              "files": ["main.js", "index.html", "manifest.json", "sw.js"]
+            },
+            "devDependencies": {
+              "electron": "^28.0.0",
+              "electron-builder": "^24.0.0"
+            }
+          }' > package.json
+
+      - name: Create main.js
+        run: |
+          echo "const { app, BrowserWindow } = require('electron');
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 420, height: 900,
+              webPreferences: { nodeIntegration: false },
+              title: 'Dem Thanh Pham',
+              autoHideMenuBar: true
+            });
+            win.loadFile('index.html');
+          }
+          app.whenReady().then(createWindow);
+          app.on('window-all-closed', () => app.quit());" > main.js
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build exe
+        run: npm run build
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DemGiay-Windows
+          path: dist/*.exe
