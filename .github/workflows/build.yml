@@ -18,9 +18,7 @@ jobs:
       - name: Create package.json
         run: |
           echo '{
-            "name": "dem-giay",
-            "version": "1.0.0",
-            "main": "main.js",
+      
             "scripts": { "build": "electron-builder --win --x64" },
             "build": {
               "appId": "com.demgiay.app",
